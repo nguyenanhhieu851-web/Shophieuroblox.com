@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin Panel – Shop Acc Roblox</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #0f0f0f;
+            color: #fff;
+        }
+        .container {
+            max-width: 1100px;
+            margin: auto;
+            padding: 20px;
+        }
+        h2 {
+            color: #ffb300;
+            margin-bottom: 15px;
+        }
+        input, button {
+            width: 100%;
+            padding: 10px;
+            margin: 6px 0;
+            border-radius: 6px;
+            border: none;
+        }
+        button {
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-main { background: #ff9800; }
+        .btn-edit { background: #00c853; }
+        .btn-sold { background: #2196f3; }
+        .btn-del { background: #e53935; color: #fff; }
+        .btn-logout { background: #444; margin-top: 10px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px;
+            text-align: center;
+        }
+        th {
+            background: #222;
+        }
+        .sold {
+            color: #ff5252;
+            font-weight: bold;
+        }
+        .stock {
+            color: #00e676;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- LOGIN -->
+    <div id="loginBox">
+        <h2>🔐 Admin đăng nhập</h2>
+        <input id="loginUser" placeholder="Username">
+        <input id="loginPass" type="password" placeholder="Password">
+        <button class="btn-main" onclick="login()">Đăng nhập</button>
+        <p id="loginMsg"></p>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminBox" style="display:none;">
+        <h2>🧑‍💻 Quản lý Acc Roblox (NỘI BỘ)</h2>
+
+        <div class="grid">
+            <input id="name" placeholder="Tên acc (hiển thị ngoài shop)">
+            <input id="price" placeholder="Giá (VD: 10000)">
+            <input id="info" placeholder="Mô tả (hiển thị ngoài shop)">
+            <input id="username" placeholder="Username (CHỈ ADMIN THẤY)">
+            <input id="password" placeholder="Password (CHỈ ADMIN THẤY)">
+        </div>
+
+        <button id="saveBtn" class="btn-main" onclick="saveAcc()">➕ Thêm acc</button>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Tên acc</th>
+                    <th>Giá</th>
+                    <th>Trạng thái</th>
+                    <th>Đã bán</th>
+                    <th>Sửa</th>
+                    <th>Xóa</th>
+                </tr>
+            </thead>
+            <tbody id="list"></tbody>
+        </table>
+
+        <button class="btn-logout" onclick="logout()">🚪 Đăng xuất</button>
+    </div>
+
+</div>
+
+<script>
+/* ================= CONFIG ================= */
+const ADMIN_USER = "NgHieu1120";
+const ADMIN_PASS = "123456987";
+
+/* ================= LOGIN ================= */
+function login() {
+    if (loginUser.value === ADMIN_USER && loginPass.value === ADMIN_PASS) {
+        localStorage.setItem("adminLogin", "true");
+        showAdmin();
+    } else {
+        loginMsg.innerText = "❌ Sai tài khoản hoặc mật khẩu";
+    }
+}
+
+function logout() {
+    localStorage.removeItem("adminLogin");
+    location.reload();
+}
+
+function showAdmin() {
+    loginBox.style.display = "none";
+    adminBox.style.display = "block";
+    render();
+}
+
+/* ================= DATA ================= */
+function getAccs() {
+    return JSON.parse(localStorage.getItem("accRoblox")) || [];
+}
+function saveAccs(accs) {
+    localStorage.setItem("accRoblox", JSON.stringify(accs));
+}
+
+/* ================= CRUD ================= */
+let editId = null;
+
+function saveAcc() {
+    const accs = getAccs();
+
+    const accName = name.value || "Acc Blox fruit #" + Date.now().toString().slice(-4);
+    const accPrice = price.value || "Liên hệ";
+
+    if (editId) {
+        const acc = accs.find(a => a.id === editId);
+        acc.name = accName;
+        acc.price = accPrice;
+        acc.info = info.value;
+        acc.username = username.value;
+        acc.password = password.value;
+        editId = null;
+        saveBtn.innerText = "➕ Thêm acc";
+    } else {
+        accs.push({
+            id: Date.now(),
+            name: accName,
+            price: accPrice,
+            info: info.value,
+            username: username.value,
+            password: password.value,
+            sold: false
+        });
+    }
+
+    saveAccs(accs);
+    clearForm();
+    render();
+}
+
+function render() {
+    const accs = getAccs();
+    list.innerHTML = "";
+
+    if (accs.length === 0) {
+        list.innerHTML = `<tr><td colspan="6">Chưa có acc nào</td></tr>`;
+        return;
+    }
+
+    accs.forEach(acc => {
+        list.innerHTML += `
+            <tr>
+                <td>${acc.name}</td>
+                <td>${acc.price}</td>
+                <td class="${acc.sold ? "sold" : "stock"}">
+                    ${acc.sold ? "ĐÃ BÁN" : "CÒN HÀNG"}
+                </td>
+                <td>
+                    ${acc.sold 
+                        ? "-" 
+                        : `<button class="btn-sold" onclick="markSold(${acc.id})">Đánh dấu</button>`
+                    }
+                </td>
+                <td>
+                    <button class="btn-edit" onclick="editAcc(${acc.id})">Sửa</button>
+                </td>
+                <td>
+                    <button class="btn-del" onclick="deleteAcc(${acc.id})">Xóa</button>
+                </td>
+            </tr>
+        `;
+    });
+}
+
+function editAcc(id) {
+    const acc = getAccs().find(a => a.id === id);
+    name.value = acc.name;
+    price.value = acc.price === "Liên hệ" ? "" : acc.price;
+    info.value = acc.info || "";
+    username.value = acc.username || "";
+    password.value = acc.password || "";
+    editId = id;
+    saveBtn.innerText = "💾 Lưu thay đổi";
+}
+
+function deleteAcc(id) {
+    if (!confirm("Xóa acc này?")) return;
+    saveAccs(getAccs().filter(a => a.id !== id));
+    render();
+}
+
+function markSold(id) {
+    if (!confirm("Xác nhận acc này đã bán?")) return;
+    const accs = getAccs();
+    const acc = accs.find(a => a.id === id);
+    if (!acc) return;
+    acc.sold = true;
+    saveAccs(accs);
+    render();
+}
+
+function clearForm() {
+    name.value = "";
+    price.value = "";
+    info.value = "";
+    username.value = "";
+    password.value = "";
+}
+
+/* ================= AUTO LOGIN ================= */
+if (localStorage.getItem("adminLogin") === "true") {
+    showAdmin();
+}
+</script>
+
+</body>
+</html>

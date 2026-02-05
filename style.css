@@ -1,0 +1,131 @@
+/* RESET */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, Helvetica, sans-serif;
+    background: #0f0f0f;
+    color: #fff;
+    line-height: 1.6;
+}
+
+/* HEADER */
+.header {
+    background: linear-gradient(90deg, #ff8a00, #ff2e00);
+    padding: 25px 10px;
+    text-align: center;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.header p {
+    margin-top: 8px;
+    font-size: 14px;
+}
+
+/* MAIN */
+main {
+    max-width: 1200px;
+    margin: 30px auto;
+    padding: 0 15px;
+}
+
+main h2 {
+    margin-bottom: 20px;
+    font-size: 20px;
+    color: #ffae00;
+}
+
+/* SHOP GRID */
+.shop {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+}
+
+/* ACC CARD */
+.acc {
+    background: #1b1b1b;
+    border-radius: 12px;
+    padding: 18px;
+    transition: 0.3s;
+    border: 1px solid #2a2a2a;
+    position: relative;
+}
+
+.acc:hover {
+    transform: translateY(-5px);
+    border-color: #ff8a00;
+}
+
+/* ACC TITLE */
+.acc h3 {
+    font-size: 16px;
+    margin-bottom: 8px;
+    color: #ffd000;
+}
+
+/* INFO */
+.acc p {
+    font-size: 14px;
+    margin: 6px 0;
+    color: #ddd;
+}
+
+/* PRICE */
+.acc p b {
+    color: #00ff9c;
+}
+
+/* SECRET INFO */
+.acc div {
+    background: #111;
+    padding: 10px;
+    border-radius: 8px;
+    margin-top: 10px;
+    border: 1px dashed #444;
+}
+
+/* BUTTON */
+.acc button {
+    width: 100%;
+    margin-top: 12px;
+    padding: 12px;
+    background: linear-gradient(90deg, #ffae00, #ff6a00);
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.acc button:hover {
+    opacity: 0.85;
+}
+
+/* FOOTER */
+.footer {
+    background: #111;
+    text-align: center;
+    padding: 20px;
+    font-size: 13px;
+    color: #aaa;
+    margin-top: 40px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 600px) {
+    .header h1 {
+        font-size: 22px;
+    }
+
+    main h2 {
+        font-size: 18px;
+    }
+}
